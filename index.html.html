@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Словник ІТ-сленгу: пояснення та приклади популярних термінів">
+  <title>Словник ІТ-сленгу</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; font-family: Arial, sans-serif; font-size: 1rem; line-height: 1.5;
+      background: #eef1f6; color: #1b2340; overflow-x: hidden;
+    }
+    body.dark { background: #1b2340; color: white; }
+
+    /* Адаптивні зображення та вбудовані елементи */
+    img, video, iframe, svg { max-width: 100%; height: auto; }
+    iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+
+    /* ---------- Шапка та навігація ---------- */
+    header {
+      background: #1b2340; color: white; padding: clamp(16px, 4vw, 30px) 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: clamp(1.4rem, 5vw, 2rem); }
+    body.dark header { background: #0d1224; }
+
+    .burger {
+      display: none; min-width: 44px; min-height: 44px; padding: 0;
+      background: transparent; color: white; border: 2px solid white;
+      border-radius: 8px; font-size: 1.5rem; cursor: pointer;
+    }
+
+    nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; align-items: center; }
+    nav a, nav button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; min-width: 44px; padding: 8px 16px;
+      color: white; background: transparent; border: 1px solid transparent;
+      border-radius: 8px; font-size: 1rem; text-decoration: none; cursor: pointer;
+    }
+    nav a:hover, nav button:hover { background: rgba(255, 255, 255, .15); }
+    nav button { border-color: white; }
+
+    /* ---------- Панель керування ---------- */
+    .panel {
+      max-width: 1100px; margin: 20px auto 0; padding: 0 20px;
+      display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .panel input { flex: 1 1 200px; min-height: 44px; padding: 10px; font-size: 1rem; }
+    .panel button { min-height: 44px; padding: 10px 16px; font-size: 1rem; cursor: pointer; }
+    #message { text-align: center; margin: 15px 20px; }
+
+    /* ---------- Картки ---------- */
+    #cards {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 20px; max-width: 1100px; margin: 0 auto; padding: 20px;
+    }
+    .card {
+      background: white; color: #1b2340; border-top: 6px solid #2f4bff;
+      border-radius: 14px; padding: 20px; transition: background .2s;
+      overflow-wrap: anywhere;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.4rem; }
+    .card p { margin: 0 0 12px; }
+    .card .example { background: #eef1f6; border-left: 4px solid #ffd54a; padding: 8px 12px; }
+    .card.active { background: #fff3c4; }
+
+    /* ---------- Планшет: 768–1023 px ---------- */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      #cards { grid-template-columns: repeat(2, 1fr); }
+      .panel { padding: 0 24px; }
+    }
+
+    /* ---------- Смартфон: до 767 px ---------- */
+    @media (max-width: 767px) {
+      .burger { display: inline-flex; align-items: center; justify-content: center; }
+      nav { width: 100%; display: none; }
+      nav.open { display: block; }
+      nav ul { flex-direction: column; align-items: stretch; }
+      nav a, nav button { width: 100%; justify-content: flex-start; }
+
+      .panel { flex-direction: column; }
+      .panel input, .panel button { width: 100%; flex: none; }
+
+      #cards { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+    }
+
+    /* Перемикач у шапці на широких екранах — праворуч */
+    @media (min-width: 768px) {
+      header { flex-wrap: nowrap; }
+    }
+
+    body.dark .panel input { background: #fff; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Словник ІТ-сленгу</h1>
+    <button class="burger" id="burger" aria-label="Відкрити меню" aria-expanded="false" aria-controls="menu">☰</button>
+    <nav id="menu">
+      <ul>
+        <li><a href="#search">Пошук</a></li>
+        <li><a href="#addForm">Додати термін</a></li>
+        <li><a href="#cards">Терміни</a></li>
+        <li><button id="themeBtn" type="button">Темна тема</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="panel">
+    <input type="text" id="search" placeholder="Пошук терміна..." aria-label="Пошук терміна">
+    <button id="randomBtn" type="button">Випадковий термін</button>
+  </div>
+
+  <div class="panel" id="addForm">
+    <input type="text" id="newTerm" placeholder="Новий термін" aria-label="Новий термін">
+    <input type="text" id="newMeaning" placeholder="Пояснення" aria-label="Пояснення">
+    <button id="addBtn" type="button">Додати</button>
+  </div>
+
+  <p id="message"></p>
+  <div id="cards"></div>
+
+  <script>
+    // 1. Дані: масив об'єктів
+    let terms = [
+      { name: "Баг", meaning: "Помилка в програмі.", example: "Кнопка не натискається — це баг." },
+      { name: "Фіча", meaning: "Нова можливість продукту.", example: "Темна тема — нова фіча." },
+      { name: "Костиль", meaning: "Швидке, але негарне рішення.", example: "Поки зробив костиль." },
+      { name: "Легасі", meaning: "Старий код без документації.", example: "Цей модуль — легасі з 2012 року." },
+      { name: "Деплой", meaning: "Публікація нової версії програми.", example: "Деплой о 18:00." },
+      { name: "Дедлайн", meaning: "Крайній термін виконання завдання.", example: "Дедлайн у п'ятницю." },
+      { name: "Дебаг", meaning: "Пошук і виправлення помилок.", example: "Весь вечір сиджу на дебазі." },
+      { name: "Сіньйор", meaning: "Досвідчений розробник.", example: "Попроси сіньйора глянути код." }
+    ];
+
+    const cardsBox = document.getElementById("cards");
+    const message = document.getElementById("message");
+    const search = document.getElementById("search");
+
+    // 2. Створення картки
+    function createCard(term) {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = term.name;
+      const p = document.createElement("p");
+      p.textContent = term.meaning;
+      const ex = document.createElement("p");
+      ex.className = "example";
+      ex.textContent = "«" + term.example + "»";
+      card.append(h2, p, ex);
+
+      card.addEventListener("mouseover", function () { card.style.borderTopColor = "#e53e5c"; });
+      card.addEventListener("mouseout", function () { card.style.borderTopColor = "#2f4bff"; });
+      return card;
+    }
+
+    // 3. Показ карток
+    function showCards(list) {
+      cardsBox.innerHTML = "";
+      list.forEach(function (term) { cardsBox.appendChild(createCard(term)); });
+      message.textContent = "Знайдено термінів: " + list.length;
+      console.log("Показано карток:", list.length);
+    }
+
+    // 4. Пошук
+    search.addEventListener("input", function () {
+      const text = search.value.toLowerCase();
+      showCards(terms.filter(function (t) { return t.name.toLowerCase().includes(text); }));
+    });
+
+    // 5. Випадковий термін
+    document.getElementById("randomBtn").addEventListener("click", function () {
+      showCards(terms);
+      const all = document.querySelectorAll(".card");
+      const i = Math.floor(Math.random() * all.length);
+      all[i].classList.add("active");
+      all[i].scrollIntoView({ behavior: "smooth", block: "center" });
+      console.log("Випадковий термін:", terms[i].name);
+    });
+
+    // 6. Додавання терміна
+    document.getElementById("addBtn").addEventListener("click", function () {
+      const name = document.getElementById("newTerm").value.trim();
+      const meaning = document.getElementById("newMeaning").value.trim();
+      if (name === "" || meaning === "") { alert("Заповніть обидва поля!"); return; }
+      terms.push({ name: name, meaning: meaning, example: "—" });
+      showCards(terms);
+      document.getElementById("newTerm").value = "";
+      document.getElementById("newMeaning").value = "";
+      console.log("Додано термін:", name);
+    });
+
+    // 7. Темна тема
+    document.getElementById("themeBtn").addEventListener("click", function () {
+      document.body.classList.toggle("dark");
+    });
+
+    // 8. Мобільне меню (бургер)
+    const burger = document.getElementById("burger");
+    const menu = document.getElementById("menu");
+
+    function setMenu(open) {
+      menu.classList.toggle("open", open);
+      burger.setAttribute("aria-expanded", open);
+      burger.textContent = open ? "✕" : "☰";
+      burger.setAttribute("aria-label", open ? "Закрити меню" : "Відкрити меню");
+    }
+
+    burger.addEventListener("click", function () {
+      setMenu(!menu.classList.contains("open"));
+    });
+    // закриття меню після вибору пункту
+    menu.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () { setMenu(false); });
+    });
+    // скидання стану при розширенні вікна
+    window.addEventListener("resize", function () {
+      if (window.innerWidth >= 768) setMenu(false);
+    });
+
+    showCards(terms);
+  </script>
+</body>
+</html>
